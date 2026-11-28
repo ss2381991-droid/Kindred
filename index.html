@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kindred</title>
+<meta name="description" content="Kindred — chat with friends you design yourself. Private, installable, and works from your own device.">
+<meta name="theme-color" content="#0b0d1f">
+<meta name="color-scheme" content="dark light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kindred">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="stylesheet" href="./styles.css">
+<script>
+  // Apply saved theme before first paint (avoids a flash).
+  try {
+    var s = JSON.parse(localStorage.getItem('kindred.v1') || '{}');
+    var t = s && s.settings && s.settings.theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', t === 'light' ? '#f4f5fb' : '#0b0d1f');
+  } catch (e) {}
+</script>
+</head>
+<body>
+
+<!-- Icon sprite -->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L8 6H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17v4M17 19h4"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></symbol>
+  <symbol id="i-plussq" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-safari" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+</svg>
+
+<div id="app" class="app">
+
+  <!-- Dismissible install banner -->
+  <div id="installBanner" class="install-banner" hidden>
+    <svg class="ic"><use href="#i-download"/></svg>
+    <span class="grow">Install Kindred for a full-screen, app-like experience.</span>
+    <button id="installBannerBtn" class="btn btn-sm btn-primary" type="button">Install</button>
+    <button id="installBannerClose" class="icon-btn sm" type="button" aria-label="Dismiss install banner"><svg class="ic"><use href="#i-x"/></svg></button>
+  </div>
+
+  <div class="panes">
+
+    <!-- Sidebar: friends list -->
+    <aside id="sidebar" class="sidebar" aria-label="Friends">
+      <header class="side-head">
+        <h1 class="brand"><img class="brand-logo" src="./icon-192.png" alt="" width="30" height="30"><span>Kindred</span></h1>
+        <div class="head-actions">
+          <button id="installBtnSidebar" class="btn btn-sm btn-primary install-btn" type="button" hidden><svg class="ic"><use href="#i-download"/></svg>Install</button>
+          <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle dark / light theme"><svg id="themeIcon" class="ic"><use href="#i-sun"/></svg></button>
+          <button id="settingsBtn" class="icon-btn" type="button" aria-label="API settings"><svg class="ic"><use href="#i-sliders"/></svg></button>
+          <button id="newFriendBtn" class="icon-btn accent" type="button" aria-label="Create a new friend"><svg class="ic"><use href="#i-plus"/></svg></button>
+        </div>
+      </header>
+      <label class="search">
+        <svg class="ic"><use href="#i-search"/></svg>
+        <input id="searchInput" type="search" placeholder="Search friends" autocomplete="off" aria-label="Search friends">
+      </label>
+      <div id="friendList" class="friend-list" role="list"></div>
+      <p class="side-foot">Chats, photos and your API key stay on this device.</p>
+    </aside>
+
+    <!-- Chat pane -->
+    <main id="chatPane" class="chat-pane">
+      <div id="emptyState" class="empty-state">
+        <img src="./icon-192.png" alt="" width="96" height="96" class="empty-logo">
+        <h2>Pick a friend to start</h2>
+        <p>Choose someone from the list, or design a new friend of your own.</p>
+        <button id="emptyNewBtn" class="btn btn-primary" type="button"><svg class="ic"><use href="#i-plus"/></svg>Create a friend</button>
+      </div>
+
+      <section id="chatView" class="chat-view" hidden>
+        <header class="chat-head">
+          <button id="backBtn" class="icon-btn back" type="button" aria-label="Back to friends"><svg class="ic"><use href="#i-back"/></svg></button>
+          <button id="chatHeadInfo" class="chat-id" type="button" aria-label="Open friend profile">
+            <span id="chatAvatar"></span>
+            <span class="chat-id-text">
+              <span id="chatName" class="chat-name"></span>
+              <span id="chatStatus" class="chat-status"></span>
+            </span>
+          </button>
+          <button id="installBtnChat" class="btn btn-sm btn-primary install-btn" type="button" hidden><svg class="ic"><use href="#i-download"/></svg>Install</button>
+          <div class="menu-wrap">
+            <button id="menuBtn" class="icon-btn" type="button" aria-label="Chat menu" aria-haspopup="true"><svg class="ic"><use href="#i-more"/></svg></button>
+            <div id="chatMenu" class="menu" role="menu" hidden>
+              <button id="menuProfile" type="button" role="menuitem"><svg class="ic"><use href="#i-user"/></svg>View profile</button>
+              <button id="menuEdit" type="button" role="menuitem"><svg class="ic"><use href="#i-edit"/></svg>Edit character</button>
+              <button id="regenBtn" type="button" role="menuitem"><svg class="ic"><use href="#i-refresh"/></svg>Regenerate last reply</button>
+              <button id="resetBtn" type="button" role="menuitem" class="danger"><svg class="ic"><use href="#i-trash"/></svg>Reset chat</button>
+            </div>
+          </div>
+        </header>
+
+        <div id="messages" class="messages" aria-live="polite"></div>
+        <div id="chips" class="chips" hidden></div>
+
+        <form id="composer" class="composer" autocomplete="off">
+          <button id="photoBtn" class="icon-btn round" type="button" aria-label="Send photo — ask your friend to snap one"><svg class="ic"><use href="#i-camera"/></svg></button>
+          <textarea id="msgInput" rows="1" placeholder="Message" aria-label="Message" enterkeyhint="send"></textarea>
+          <button id="sendBtn" class="send-btn" type="submit" aria-label="Send message"><svg class="ic"><use href="#i-send"/></svg></button>
+        </form>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Character Studio modal -->
+<div id="studioModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="studioTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card wide">
+    <header class="modal-head">
+      <h2 id="studioTitle">Character Studio</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+    </header>
+    <form id="studioForm" class="modal-body" autocomplete="off">
+
+      <div class="field avatar-field">
+        <div id="avatarPreview" class="avatar-preview"></div>
+        <div class="avatar-tools">
+          <label class="lbl" for="avatarEmoji">Avatar</label>
+          <div class="row">
+            <input id="avatarEmoji" type="text" maxlength="12" placeholder="Emoji 🙂" aria-label="Avatar emoji" class="emoji-in">
+            <button id="avatarUploadBtn" class="btn btn-sm" type="button"><svg class="ic"><use href="#i-image"/></svg>Upload</button>
+            <button id="avatarGenBtn" class="btn btn-sm" type="button"><svg class="ic"><use href="#i-sparkle"/></svg>AI portrait</button>
+          </div>
+          <input id="avatarFile" type="file" accept="image/*" hidden>
+          <p id="avatarStatus" class="hint">Used as the face reference for photos. AI portrait uses the appearance below.</p>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label class="lbl" for="studioName">Name</label>
+          <input id="studioName" type="text" maxlength="40" required placeholder="e.g. Riya">
+        </div>
+        <div class="field">
+          <label class="lbl" for="studioAge">Age</label>
+          <input id="studioAge" type="number" min="18" max="99" placeholder="18+">
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="lbl" id="genderLbl">Gender / grammar style</span>
+        <div class="seg" role="radiogroup" aria-labelledby="genderLbl">
+          <label><input type="radio" name="studioGender" value="female" checked><span>Female</span></label>
+          <label><input type="radio" name="studioGender" value="male"><span>Male</span></label>
+          <label><input type="radio" name="studioGender" value="neutral"><span>Neutral</span></label>
+        </div>
+        <p class="hint">Controls gendered grammar in languages like Hindi (“kar rahi hoon” vs “kar raha hoon”).</p>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label class="lbl" for="studioVibe">Chatting vibe</label>
+          <select id="studioVibe"></select>
+        </div>
+        <div class="field">
+          <label class="lbl" for="studioRole">Short role / tagline</label>
+          <input id="studioRole" type="text" maxlength="60" placeholder="e.g. Your night-owl bestie">
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="lbl" for="studioAppearance">Physical appearance <span class="opt">(keeps photos consistent)</span></label>
+        <textarea id="studioAppearance" rows="3" maxlength="500" placeholder="e.g. 25-year-old woman, long wavy black hair, brown eyes, small nose stud, casual hoodie"></textarea>
+      </div>
+
+      <div class="field">
+        <span class="lbl">Personality traits</span>
+        <div id="traitChips" class="tchips"></div>
+        <input id="studioQuirks" type="text" maxlength="200" placeholder="Custom quirks, comma separated (e.g. says “arre yaar”, loves chai)" aria-label="Custom quirks">
+      </div>
+
+      <div class="field">
+        <label class="lbl" for="studioBackstory">Backstory &amp; daily life</label>
+        <textarea id="studioBackstory" rows="4" maxlength="1500" placeholder="Where they live, what they do, who they hang out with, what their day looks like…"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="lbl" for="studioGreeting">Opening message</label>
+        <textarea id="studioGreeting" rows="2" maxlength="300" placeholder="The first thing they say to you"></textarea>
+      </div>
+
+      <div class="field">
+        <span class="lbl">Accent color</span>
+        <div id="colorSwatches" class="swatches" role="radiogroup" aria-label="Accent color"></div>
+      </div>
+    </form>
+    <footer class="modal-foot">
+      <button id="studioDelete" class="btn btn-danger" type="button" hidden><svg class="ic"><use href="#i-trash"/></svg>Delete</button>
+      <span class="grow"></span>
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button id="studioSave" class="btn btn-primary" type="submit" form="studioForm">Save</button>
+    </footer>
+  </div>
+</div>
+
+<!-- Friend Profile modal -->
+<div id="profileModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card">
+    <header class="modal-head">
+      <h2 id="profileTitle">Profile</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+    </header>
+    <div id="profileBody" class="modal-body profile-body"></div>
+    <footer class="modal-foot">
+      <span class="grow"></span>
+      <button class="btn" type="button" data-close>Close</button>
+      <button id="profileEditBtn" class="btn btn-primary" type="button"><svg class="ic"><use href="#i-edit"/></svg>Edit Character</button>
+    </footer>
+  </div>
+</div>
+
+<!-- API Settings modal -->
+<div id="settingsModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card">
+    <header class="modal-head">
+      <h2 id="settingsTitle">API settings</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+    </header>
+    <form id="settingsForm" class="modal-body" autocomplete="off">
+      <p class="hint">Kindred talks to Google’s Gemini API straight from your browser. One free key covers chat and photos. Get one at
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a>.
+        Your key is stored only in this browser’s localStorage and is sent only to Google.</p>
+      <div class="field">
+        <label class="lbl" for="apiKeyInput">Gemini API key</label>
+        <div class="row">
+          <input id="apiKeyInput" type="password" placeholder="AIza…" spellcheck="false" autocapitalize="off" autocomplete="off">
+          <button id="apiKeyToggle" class="btn btn-sm" type="button">Show</button>
+        </div>
+      </div>
+      <div class="field">
+        <label class="lbl" for="chatModelsInput">Chat models <span class="opt">(tried in order)</span></label>
+        <input id="chatModelsInput" type="text" spellcheck="false" autocapitalize="off">
+      </div>
+      <div class="field">
+        <label class="lbl" for="imageModelsInput">Image models <span class="opt">(tried in order)</span></label>
+        <input id="imageModelsInput" type="text" spellcheck="false" autocapitalize="off">
+      </div>
+      <div class="row">
+        <button id="testKeyBtn" class="btn" type="button">Test Key</button>
+        <span id="testResult" class="test-result" role="status"></span>
+      </div>
+      <hr>
+      <div class="field">
+        <span class="lbl">Friends reaching out</span>
+        <label class="check"><input id="proactiveToggle" type="checkbox"><span>Let friends message me first (good morning, dinner, good night, trip / exam / health check-ins)</span></label>
+        <select id="proactiveFreq" aria-label="How often friends reach out">
+          <option value="rare">Rarely</option>
+          <option value="normal">Normal</option>
+          <option value="often">Often</option>
+        </select>
+        <p class="hint">Messages appear quietly in your chats when you open Kindred: no notifications, no badges. Friends remember trips, exams and health things you tell them, and you can review or remove those in their profile.</p>
+        <div><button id="proactiveNowBtn" class="btn btn-sm" type="button">Try it now: let a friend text me</button></div>
+      </div>
+      <hr>
+      <div class="field">
+        <span class="lbl">Notifications</span>
+        <label class="check"><input id="notifyToggle" type="checkbox"><span>Notify me when a friend messages</span></label>
+        <p id="notifyStatus" class="hint"></p>
+        <p class="hint">Notifications are deliberately generic: they only say “You received a message”, never who sent it or what it says. On iPhone/iPad, notifications work only after Kindred is added to the Home Screen.</p>
+      </div>
+      <hr>
+      <div class="field">
+        <span class="lbl">Danger zone</span>
+        <button id="wipeBtn" class="btn btn-danger" type="button"><svg class="ic"><use href="#i-trash"/></svg>Erase all Kindred data on this device</button>
+      </div>
+    </form>
+    <footer class="modal-foot">
+      <span class="grow"></span>
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button id="settingsSave" class="btn btn-primary" type="submit" form="settingsForm">Save</button>
+    </footer>
+  </div>
+</div>
+
+<!-- Install guide modal (iOS + Android/desktop) -->
+<div id="installModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="installTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card">
+    <header class="modal-head">
+      <h2 id="installTitle">Install Kindred</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+    </header>
+    <div class="modal-body">
+      <div id="installIOS">
+        <p class="hint">On iPhone and iPad, installing happens from Safari’s Share menu.</p>
+        <ol class="steps">
+          <li><span class="step-n">1</span><div><strong>Open in Safari</strong><p>If you’re in another app or browser, copy this page’s link and open it in Safari.</p><div class="step-ic"><svg class="ic"><use href="#i-safari"/></svg></div></div></li>
+          <li><span class="step-n">2</span><div><strong>Tap Share, then “Add to Home Screen”</strong><p>The Share button is the square with an arrow at the bottom (or top) of Safari. Scroll the list to find <em>Add to Home Screen</em>.</p><div class="step-ic"><svg class="ic"><use href="#i-share"/></svg><svg class="ic"><use href="#i-plussq"/></svg></div></div></li>
+          <li><span class="step-n">3</span><div><strong>Tap Add</strong><p>Kindred appears on your home screen and opens full-screen like a normal app.</p></div></li>
+        </ol>
+      </div>
+      <div id="installAndroid" hidden>
+        <p class="hint">Your browser didn’t offer a one-tap install. You can still add Kindred manually:</p>
+        <ol class="steps">
+          <li><span class="step-n">1</span><div><strong>Open the browser menu</strong><p>Tap ⋮ (Chrome / Edge / Samsung Internet) or use the install icon in the address bar on desktop.</p></div></li>
+          <li><span class="step-n">2</span><div><strong>Choose “Install app” or “Add to Home screen”</strong><p>The wording varies by browser.</p></div></li>
+          <li><span class="step-n">3</span><div><strong>Confirm</strong><p>Kindred opens in its own window and works offline for the app shell.</p></div></li>
+        </ol>
+      </div>
+    </div>
+    <footer class="modal-foot">
+      <span class="grow"></span>
+      <button class="btn btn-primary" type="button" data-close>Got it</button>
+    </footer>
+  </div>
+</div>
+
+<!-- Photo lightbox -->
+<div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="lightbox-bar">
+    <button id="lightboxSave" class="btn btn-sm" type="button"><svg class="ic"><use href="#i-download"/></svg>Save Photo</button>
+    <button id="lightboxClose" class="icon-btn" type="button" aria-label="Close photo"><svg class="ic"><use href="#i-x"/></svg></button>
+  </div>
+  <img id="lightboxImg" alt="">
+  <p id="lightboxCaption" class="lightbox-cap"></p>
+</div>
+
+<button id="inAppNotice" class="inapp-notice" type="button" hidden><svg class="ic"><use href="#i-bell"/></svg>You received a message</button>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="./app.js"></script>
+</body>
+</html>
